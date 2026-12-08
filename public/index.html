@@ -24,7 +24,7 @@ h1 { font-family: 'yg-jalnan', sans-serif; font-size: clamp(40px, 8vw, 72px); fo
 header p { color: var(--muted); font-size: 16px; }
 
 .games { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 30px; }
-.game { border-radius: 22px; padding: 30px 26px 26px; display: flex; flex-direction: column; gap: 14px; min-height: 330px; position: relative; overflow: hidden; }
+.game { border-radius: 22px; padding: 30px 26px 26px; display: flex; flex-direction: column; gap: 14px; min-height: 240px; position: relative; overflow: hidden; }
 .game h2 { font-weight: normal; line-height: 1.15; }
 .game p { font-size: 15px; line-height: 1.7; flex: 1; }
 .game ul { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -72,35 +72,32 @@ header p { color: var(--muted); font-size: 16px; }
 <body>
 <div class="wrap">
   <header>
-    <div class="kicker">GES 코딩수학 · 6회기 확률</div>
     <h1>확률 게임방</h1>
-    <p>방을 만들고 코드를 알려 주면, 친구들이 각자 기기로 들어와 함께해요.</p>
   </header>
 
   <div class="games">
     <section class="game dice">
       <span class="deco">⚄</span>
       <h2>수상한 <em>주사위</em> 탐정</h2>
-      <p>여섯 눈 중 하나가 더 자주 나오는 조작된 주사위! 차례대로 코인을 내고 굴려 기록을 모으고, 범인 눈을 먼저 맞히는 탐정이 이겨요.</p>
+      <p>조작된 주사위의 범인 눈을 찾아요.</p>
       <ul><li>2~4명</li><li>차례대로</li><li>실험적 확률 · 큰 수의 법칙</li></ul>
       <button class="make" data-game="dice">탐정 사무소 열기</button>
     </section>
     <section class="game marble">
       <span class="balls"><i style="--c:#ff4d5e"></i><i style="--c:#3d8bff"></i><i style="--c:#ffcf3d"></i></span>
       <h2><span class="r">구슬</span> <span class="b">주머니</span> 내기</h2>
-      <p>주머니 속 구슬 12개, 색과 개수는 모두 공개! 모두 동시에 나올 색에 칩을 걸어요. 뽑은 구슬은 다시 넣지 않으니 남은 구슬을 세어 보세요.</p>
+      <p>나올 구슬 색에 칩을 걸어요.</p>
       <ul><li>2~4명</li><li>동시에 걸기</li><li>수학적 확률 · 배당</li></ul>
       <button class="make" data-game="marble">구슬 가게 열기</button>
     </section>
   </div>
 
   <form class="join" id="joinForm">
-    <label>방 코드로 들어가기<small>친구가 알려 준 네 글자를 적어요</small></label>
+    <label>방 코드로 들어가기</label>
     <input id="code" maxlength="4" autocomplete="off" placeholder="ABCD" aria-label="방 코드">
     <button>들어가기</button>
   </form>
   <p class="err" id="err"></p>
-  <p class="note">무료 서버라서 한동안 아무도 쓰지 않았다면 처음 여는 데 1분쯤 걸릴 수 있어요.</p>
 </div>
 
 <script type="module">

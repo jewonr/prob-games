@@ -65,7 +65,6 @@ function newCase(s) {
   s.lastRoll = null;
   s.lastVerdict = null;
   s.phase = 'play';
-  log(s, `사건 No.${String(s.caseNo).padStart(3, '0')} 수사 시작! 범인 눈은 ${d.frac} 확률로 나와요.`);
 }
 
 function nextTurn(s) {

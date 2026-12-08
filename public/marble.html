@@ -294,7 +294,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 
 <header>
   <h1><span class="m">구슬</span> <span class="m">주머니</span> 내기</h1>
-  <p class="sub">주머니 속 구슬을 세는 사람이 이긴다!</p>
 </header>
 
 <div class="roombar hidden" id="roombar">
@@ -308,7 +307,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 <!-- 이름 -->
 <section id="joinView" class="pop hidden">
   <h2 class="st" style="justify-content:center">구슬 가게 <span id="joinCode" style="color:var(--pouch)"></span></h2>
-  <p>이름을 적고 들어가세요.<br>같은 방 코드로 들어온 친구들과 함께해요.</p>
   <form id="joinForm">
     <input class="name-input" id="nameInput" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off">
     <button class="btn main big">들어가기</button>
@@ -320,7 +318,7 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 <section id="setup" class="pop hidden">
   <div class="share">
     <div class="big-code" id="lobbyCode">ABCD</div>
-    <div class="url"><b>친구에게 방 코드를 알려 주세요</b><span id="lobbyUrl"></span></div>
+    <div class="url"><span id="lobbyUrl"></span></div>
     <button class="btn" id="copyBtn" style="font-size:15px;padding:9px 14px">주소 복사</button>
   </div>
 
@@ -338,7 +336,7 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     <label class="toggle" id="helperLabel">
       <input type="checkbox" id="helperChk">
       <span class="sw"></span>
-      <span>확률 도우미 켜기<small>색마다 나올 확률과 유리한지 불리한지를 보여 줘요. 처음엔 끄고 직접 세어 보세요!</small></span>
+      <span>확률 도우미 켜기<small>색마다 확률과 유리·불리를 보여 줘요</small></span>
     </label>
   </div>
 
@@ -349,11 +347,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     <li>뽑은 구슬은 <b>다시 넣지 않아요.</b> 그래서 판마다 확률이 달라져요!</li>
     <li>배당은 처음 개수로 정해져서 끝까지 그대로예요. 남은 구슬을 세면 유리한 순간이 보여요.</li>
   </ol>
-
-  <div class="example">
-    <span class="mb yellow"></span>
-    <span>처음 12개 중 노랑이 2개면 배당은 <b>12 ÷ 2 = ×6</b>. 노랑에 2칩을 걸어 맞히면 12칩을 돌려받아요.</span>
-  </div>
 
   <div class="lobby-btns" id="lobbyBtns"></div>
 </section>
@@ -376,7 +369,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
       </div>
       <div class="rows" id="rows"></div>
     </div>
-    <p class="helper-note" id="helperNote"></p>
     <div class="tray">
       <h3>이 주머니에서 뽑힌 구슬</h3>
       <div class="tray-list" id="tray"></div>
@@ -394,14 +386,11 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 <!-- 끝 -->
 <section id="end" class="pop hidden">
   <h2 id="endTitle">🏆 우승!</h2>
-  <p class="lead" id="endLead"></p>
   <div class="podium" id="podium"></div>
   <div class="lesson">
     <h3>유리한 내기는 어떻게 알아볼까?</h3>
     <div class="formula">이 색이 나올 확률 × 배당</div>
-    <p>이 값이 <b style="color:var(--good)">1보다 크면 유리</b>, 1이면 본전, <b style="color:var(--bad)">1보다 작으면 불리</b>한 내기예요.
-      예를 들어 남은 구슬 6개 중 노랑이 2개이고 배당이 ×6이면, 2/6 × 6 = 2라서 아주 유리해요.
-      같은 내기를 여러 번 하면 건 칩의 평균 2배를 돌려받는다는 뜻이에요.</p>
+    <p>이 값이 <b style="color:var(--good)">1보다 크면 유리</b>, 1이면 본전, <b style="color:var(--bad)">1보다 작으면 불리</b>한 내기예요.</p>
     <p id="bestMoment"></p>
   </div>
   <div class="hist-wrap"><table class="hist" id="hist"></table></div>
@@ -412,7 +401,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 <div class="overlay hidden" id="bagModal">
   <div class="modal pop">
     <h2 id="bagModalTitle">새 주머니 등장!</h2>
-    <p>구슬 12개가 들어 있어요. 배당은 12 ÷ (처음 개수)로 정해져요.</p>
     <div class="rows" id="bagModalRows"></div>
     <button class="btn main" id="bagModalOk">확인</button>
   </div>
@@ -588,13 +576,13 @@ function renderLobby(st) {
   $('helperLabel').classList.toggle('locked', !st.isHost);
 
   const btns = $('lobbyBtns');
-  if (st.me < 0) btns.innerHTML = '<p class="wait">자리가 꽉 찼어요. 게임을 구경할 수 있어요.</p>';
+  if (st.me < 0) btns.innerHTML = '<p class="wait">자리가 꽉 찼어요</p>';
   else if (st.isHost) {
     const enough = st.players.length >= 2;
     btns.innerHTML = `<button class="btn main big" id="startBtn" ${enough ? '' : 'disabled'}>게임 시작!</button>
-      ${enough ? '' : '<span class="wait">2명 이상 모이면 시작할 수 있어요</span>'}`;
+      ${enough ? '' : '<span class="wait">2명 이상 필요해요</span>'}`;
     $('startBtn').onclick = () => send('start');
-  } else btns.innerHTML = '<p class="wait">방장이 시작하면 바로 시작돼요…</p>';
+  } else btns.innerHTML = '<p class="wait">방장을 기다리는 중…</p>';
   if (st.me >= 0) {
     const leave = document.createElement('button');
     leave.className = 'btn';
@@ -628,10 +616,7 @@ function renderBag(st) {
     return `<div class="crow"><div class="tag">${mb(c)}<span>${COLORS[c]}<br><span class="mult">×${mult(b, c)}</span></span></div>
       <div><div class="balls">${balls}</div><div class="num"><span>남은 <b>${left}</b>/${init}개</span>${help}</div></div></div>`;
   }).join('');
-  $('helperNote').textContent = st.opts.helper
-    ? '확률 도우미: (남은 개수 ÷ 남은 전체) × 배당이 1보다 크면 유리한 내기예요.'
-    : `남은 구슬은 모두 ${lt}개. 어떤 색이 나올 확률이 가장 높을까요? 배당까지 생각해 보세요!`;
-  $('tray').innerHTML = b.drawn.length ? b.drawn.map((c) => mb(c)).join('') : '<span class="empty">아직 뽑힌 구슬이 없어요</span>';
+  $('tray').innerHTML = b.drawn.length ? b.drawn.map((c) => mb(c)).join('') : '';
 }
 
 function renderPlayers(st) {
@@ -656,20 +641,19 @@ function renderBetbox(st, drawing) {
   const box = $('betbox');
   const me = st.players[st.me];
   if (drawing) {
-    box.innerHTML = '<h2>두근두근…</h2><p class="hint">주머니에서 구슬 하나를 꺼내는 중이에요.</p>';
+    box.innerHTML = '<h2>두근두근…</h2>';
     return;
   }
   if (st.phase === 'bet') {
     let html = '';
-    if (!me) html += '<div class="spect">구경하는 중이에요</div>';
-    else if (!me.canBet) html += '<h2>칩이 없어요</h2><p class="hint">이번 게임은 구경하면서 확률을 세어 보세요.</p>';
+    if (!me) html += '<div class="spect">구경 중</div>';
+    else if (!me.canBet) html += '<h2>칩이 없어요</h2>';
     else {
       const wallet = me.chips + (me.bet ? me.bet.amt : 0);
       const maxAmt = Math.min(MAX_BET, wallet);
       if (sel.amt > maxAmt) sel.amt = maxAmt;
       const b = st.bag;
-      html += `<h2 style="color:${me.color}">${me.bet ? '걸었어요!' : '나올 색을 골라요'}</h2>
-        <p class="hint">${me.bet ? '구슬을 뽑기 전까지는 바꿀 수 있어요.' : '색을 고르고 칩을 거세요. 다른 사람에게는 보이지 않아요.'}</p>`;
+      html += `<h2 style="color:${me.color}">${me.bet ? '걸었어요!' : '나올 색을 골라요'}</h2>`;
       if (me.bet) html += `<div class="my-bet">${mb(me.bet.color)} ${COLORS[me.bet.color]}에 ${me.bet.amt}칩<button id="unbet">취소</button></div>`;
       html += `<div class="colors">${colorsIn(b).map((c) => {
           const v = evOf(b, c);
@@ -679,14 +663,13 @@ function renderBetbox(st, drawing) {
         <div class="amount"><span class="lab">걸 칩</span>
           <div class="step"><button id="minus" ${sel.amt <= 1 ? 'disabled' : ''}>−</button><output>${sel.amt}</output><button id="plus" ${sel.amt >= maxAmt ? 'disabled' : ''}>+</button></div>
           <span style="font-size:13px;color:var(--muted)">최대 ${maxAmt}칩</span></div>
-        <p class="preview">${sel.color ? `${COLORS[sel.color]}이 나오면 <b>${sel.amt * mult(b, sel.color)}칩</b>을 돌려받아요 (+${sel.amt * mult(b, sel.color) - sel.amt})` : '색을 먼저 골라 주세요'}</p>
+        <p class="preview">${sel.color ? `${COLORS[sel.color]}이 나오면 <b>${sel.amt * mult(b, sel.color)}칩</b>을 돌려받아요 (+${sel.amt * mult(b, sel.color) - sel.amt})` : ''}</p>
         <button class="btn main" id="betOk" ${sel.color ? '' : 'disabled'} style="width:100%">${sel.color ? `${COLORS[sel.color]}에 ${sel.amt}칩 ${me.bet ? '다시 걸기' : '걸기'}` : '색을 고르세요'}</button>`;
     }
     const can = st.players.filter((p) => p.canBet);
     const done = can.filter((p) => p.bet).length;
     html += `<div class="host-box"><p class="count">${done}/${can.length}명이 걸었어요</p>`;
     if (st.isHost) html += `<button class="btn pouchy big" id="drawBtn" style="width:100%" ${done ? '' : 'disabled'}>${done === can.length ? '모두 걸었어요! 구슬 뽑기' : '구슬 뽑기'}</button>`;
-    else html += '<p class="wait">모두 걸면 방장이 구슬을 뽑아요</p>';
     html += '</div>';
     box.innerHTML = html;
 
@@ -709,7 +692,7 @@ function renderBetbox(st, drawing) {
           <span class="r ${r.d >= 0 ? 'up' : 'down'}">${r.d >= 0 ? '+' : ''}${r.d}</span></div>`;
       }).join('')}</div>`;
     if (st.isHost) html += `<button class="btn main" id="nextBtn" style="width:100%">${lastOfGame ? '최종 결과 보기' : lastOfBag ? '다음 주머니로' : '다음 판'}</button>`;
-    else html += `<p class="wait">방장이 ${lastOfGame ? '최종 결과를' : '다음 판을'} 열 때까지 기다려요</p>`;
+    else html += '<p class="wait">방장을 기다리는 중…</p>';
     box.innerHTML = html;
     if ($('nextBtn')) $('nextBtn').onclick = () => send('next');
   }
@@ -720,7 +703,6 @@ function renderEnd(st) {
   const top = ranked[0]?.chips ?? 0;
   const winners = ranked.filter((p) => p.chips === top);
   $('endTitle').textContent = winners.length > 1 ? '🏆 공동 우승!' : `🏆 ${winners[0].name} 우승!`;
-  $('endLead').textContent = `${st.history.length}번 뽑는 동안 칩을 가장 많이 모았어요.`;
   let rank = 0, prev = null;
   $('podium').innerHTML = ranked.map((p, k) => {
     if (p.chips !== prev) { rank = k + 1; prev = p.chips; }
@@ -753,7 +735,7 @@ function renderEnd(st) {
     btns.innerHTML = '<button class="btn main big" id="againBtn">한 번 더!</button><button class="btn" id="lobbyBtn">대기실로</button>';
     $('againBtn').onclick = () => send('again');
     $('lobbyBtn').onclick = () => send('lobby');
-  } else btns.innerHTML = '<p class="wait">방장이 다음 게임을 열 때까지 기다려요</p>';
+  } else btns.innerHTML = '<p class="wait">방장을 기다리는 중…</p>';
 }
 
 start();

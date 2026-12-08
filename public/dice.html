@@ -352,9 +352,7 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
 <body>
 
 <header class="top">
-  <div class="kicker">GES 코딩수학 · 확률 수사대</div>
   <h1>수상한 <em>주사위</em> 탐정</h1>
-  <p class="tagline">많이 굴려 볼수록 진실에 가까워진다</p>
 </header>
 
 <div class="roombar hidden" id="roombar">
@@ -372,7 +370,6 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
     <span class="label">탐정 사무소 · 방 <b id="joinCode"></b></span>
     <span class="stamp">출근</span>
   </div>
-  <p>탐정 이름을 적고 사무소에 들어가세요.<br>같은 방 코드로 들어온 친구들과 함께 수사해요.</p>
   <form id="joinForm">
     <input class="name-input" id="nameInput" maxlength="8" placeholder="탐정 이름 (8자까지)" autocomplete="off">
     <button class="big-btn">들어가기</button>
@@ -390,7 +387,7 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
 
   <div class="share">
     <div class="big-code" id="lobbyCode">ABCD</div>
-    <div class="url"><b>친구에게 방 코드를 알려 주세요</b><span id="lobbyUrl"></span></div>
+    <div class="url"><span id="lobbyUrl"></span></div>
     <button class="copy" id="copyBtn">주소 복사</button>
   </div>
 
@@ -405,13 +402,12 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
   </div>
 
   <div class="field">
-    <h2 class="section-title">수사비 <small>탐정마다 받는 코인</small></h2>
+    <h2 class="section-title">수사비</h2>
     <div class="choices" id="coinChoices"></div>
   </div>
 
   <ol class="rules">
     <li>내 차례에는 <b>1번 굴리기(코인 1)</b>, <b>5번 굴리기(코인 3)</b>, <b>범인 지목</b>, <b>지켜보기</b> 중 하나를 해요.</li>
-    <li>굴린 결과는 모든 탐정의 화면에 함께 나와요. 남이 굴린 기록도 단서예요!</li>
     <li>지목이 맞으면 사건 해결! 틀리면 그 탐정은 이번 사건에서 빠져요.</li>
     <li>코인이 다 떨어지면 다음 차례에는 반드시 범인을 지목해야 해요.</li>
   </ol>
@@ -422,7 +418,7 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
 <!-- 게임 -->
 <main id="game" class="hidden">
   <section class="board paper">
-    <div class="spect hidden" id="spect">구경하는 중이에요. 다음 판부터 함께하려면 대기실에서 들어오세요.</div>
+    <div class="spect hidden" id="spect">구경 중</div>
     <div class="board-head">
       <span class="stamp" id="caseStamp">사건 No.001</span>
       <div class="meta">
@@ -432,10 +428,10 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
       </div>
     </div>
 
-    <div class="tray" id="tray"><span class="hint">주사위를 굴려 단서를 모으세요</span></div>
+    <div class="tray" id="tray"></div>
 
     <div class="chart-wrap">
-      <h2 class="section-title">수사 기록판 <small>눈마다 나온 횟수와 실험적 확률</small></h2>
+      <h2 class="section-title">수사 기록판</h2>
       <div class="chart" id="chart"></div>
       <div class="legend">
         <span><span class="dash"></span>보통 주사위라면 1/6 ≈ 0.167</span>
@@ -445,7 +441,7 @@ pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
 
     <div class="recent">
       <h3>최근 굴린 결과</h3>
-      <div class="recent-list" id="recent"><span class="empty">아직 기록이 없어요</span></div>
+      <div class="recent-list" id="recent"></div>
     </div>
 
     <div class="actions">
@@ -644,7 +640,7 @@ function checkVerdict(st) {
   vs.textContent = v.ok ? '정답' : '오답';
   if (v.ok) {
     $('verdictTitle').textContent = `${who} 탐정이 사건을 해결했어요!`;
-    $('verdictText').textContent = `범인은 ${v.face}번 눈이었어요. ${st.total}번 굴린 기록으로 찾아냈어요.`;
+    $('verdictText').textContent = `범인은 ${v.face}번 눈이었어요.`;
   } else {
     $('verdictTitle').textContent = `${who} 탐정의 지목: ${v.face}번 눈은 범인이 아니에요`;
     const left = st.players.filter((x) => !x.out).length;
@@ -723,21 +719,21 @@ function renderLobby(st) {
     const b = document.createElement('button');
     b.className = 'choice' + (st.opts.coins === c ? ' on' : '');
     b.disabled = !canEdit;
-    b.innerHTML = `<strong>🪙 ${c}개</strong><span>${t}</span>`;
+    b.innerHTML = `<strong>🪙 ${c}개</strong>`;
     b.onclick = () => send('opts', { coins: c });
     $('coinChoices').appendChild(b);
   });
 
   const btns = $('lobbyBtns');
   if (st.me < 0) {
-    btns.innerHTML = '<p class="wait">자리가 꽉 찼어요. 수사를 구경할 수 있어요.</p>';
+    btns.innerHTML = '<p class="wait">자리가 꽉 찼어요</p>';
   } else if (st.isHost) {
     const enough = st.players.length >= 2;
     btns.innerHTML = `<button class="big-btn" id="startBtn" ${enough ? '' : 'disabled'}>수사 시작</button>
-      <span class="wait" style="font-size:15px">${enough ? '' : '탐정이 2명 이상 모이면 시작할 수 있어요'}</span>`;
+      <span class="wait" style="font-size:15px">${enough ? '' : '2명 이상 필요해요'}</span>`;
     $('startBtn').onclick = () => send('start');
   } else {
-    btns.innerHTML = '<p class="wait">방장이 수사를 시작하면 바로 시작돼요…</p>';
+    btns.innerHTML = '<p class="wait">방장을 기다리는 중…</p>';
   }
   if (st.me >= 0) {
     const leave = document.createElement('button');
@@ -768,7 +764,7 @@ function renderGame(st) {
 function renderTray(st) {
   if (animating) return;
   const tray = $('tray');
-  if (!st.lastRoll) { tray.innerHTML = '<span class="hint">주사위를 굴려 단서를 모으세요</span>'; return; }
+  if (!st.lastRoll) { tray.innerHTML = ''; tray.dataset.key = ''; return; }
   const who = st.players[st.lastRoll.who]?.name || '탐정';
   const key = `r${st.lastRoll.id}`;
   if (tray.dataset.key === key) return;
@@ -822,7 +818,7 @@ function renderChart(st) {
 function renderRecent(st) {
   const r = $('recent');
   r.innerHTML = '';
-  if (!st.recent.length) { r.innerHTML = '<span class="empty">아직 기록이 없어요</span>'; return; }
+  if (!st.recent.length) return;
   st.recent.forEach((f) => r.appendChild(dieEl(f, 'sm')));
 }
 
@@ -843,8 +839,8 @@ function renderActions(st) {
   const me = st.players[st.me] || { coins: 0 };
   $('turnName').textContent = mine ? '내 차례!' : `${cur.name} 탐정의 차례`;
   $('turnName').style.color = mine ? '#f0c766' : '#fff4e0';
-  if (mine) $('turnSub').textContent = me.coins === 0 ? '코인이 없어요! 범인을 지목해야 해요.' : '어떻게 수사할까요?';
-  else $('turnSub').textContent = cur.online ? '기록판을 보며 기다려요' : '이 탐정의 연결이 끊겼어요. 방장이 차례를 넘길 수 있어요.';
+  if (mine) $('turnSub').textContent = me.coins === 0 ? '코인이 없어요! 범인을 지목해야 해요.' : '';
+  else $('turnSub').textContent = cur.online ? '' : '연결 끊김';
   const lock = !mine || animating;
   $('roll1').disabled = lock || me.coins < 1;
   $('roll5').disabled = lock || me.coins < 3;
@@ -880,7 +876,7 @@ $('accuseBtn').onclick = () => {
     box.appendChild(b);
   }
   $('accuseOk').disabled = true;
-  $('accuseWho').textContent = `틀리면 이번 사건 수사에서 빠져요. 지금까지 ${S.total}번 굴렸어요.`;
+  $('accuseWho').textContent = '틀리면 이번 사건에서 빠져요.';
   $('accuseModal').classList.remove('hidden');
 };
 $('accuseCancel').onclick = () => $('accuseModal').classList.add('hidden');
@@ -947,7 +943,7 @@ function renderReveal(st) {
     llnFor = caseKey;
     llnData = null;
     cancelAnimationFrame(llnAnim);
-    $('llnStats').innerHTML = '<span>버튼을 눌러 실험해 보세요. 내 화면에서만 실험해요. 굴릴수록 선이 어디로 다가갈까요?</span>';
+    $('llnStats').innerHTML = '';
   }
   drawLLN(llnData ? 1000 : 0);
 
@@ -957,7 +953,7 @@ function renderReveal(st) {
     $('nextCase').onclick = () => send('next');
     $('toLobby').onclick = () => send('lobby');
   } else {
-    btns.innerHTML = '<p class="wait">방장이 다음 사건을 열면 바로 시작돼요…</p>';
+    btns.innerHTML = '<p class="wait">방장을 기다리는 중…</p>';
   }
 }
 
