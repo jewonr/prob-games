@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수상한 주사위 탐정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* 눈누 폰트: 조선일보명조체(제목), KCC간판체(도장·숫자), Pretendard(본문) */
+@font-face { font-family: 'ChosunIlboMyungjo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Chosunilbo_myungjo.woff') format('woff'); font-weight: normal; font-display: swap; }
+@font-face { font-family: 'KCC-Ganpan'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/KCC-Ganpan.woff2') format('woff2'); font-weight: normal; font-display: swap; }
+
+:root {
+  --desk: #1c1714;
+  --desk-2: #29211b;
+  --paper: #f3e8cf;
+  --paper-2: #e8d9b4;
+  --paper-line: #d3bf92;
+  --ink: #2a211a;
+  --muted: #7c6b55;
+  --red: #b3261e;
+  --red-dark: #861b15;
+  --felt: #23402f;
+  --felt-2: #1a3123;
+  --gold: #d4a63a;
+  --serif: 'ChosunIlboMyungjo', 'Nanum Myeongjo', serif;
+  --stamp: 'KCC-Ganpan', 'Black Han Sans', sans-serif;
+  --sans: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -5%, rgba(255, 205, 120, .22), transparent 70%),
+    repeating-linear-gradient(92deg, rgba(255,255,255,.015) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, var(--desk-2), var(--desk));
+  background-attachment: fixed;
+  padding: 28px 16px 64px;
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: not-allowed; }
+input { font: inherit; }
+.hidden { display: none !important; }
+
+/* ---------- 머리말 ---------- */
+header.top { max-width: 1120px; margin: 0 auto 22px; text-align: center; color: var(--paper); }
+.kicker { font-size: 13px; letter-spacing: .25em; color: var(--gold); font-weight: 600; }
+h1 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 7vw, 64px);
+  font-weight: normal;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  margin: 6px 0 6px;
+  text-shadow: 0 2px 0 rgba(0,0,0,.4);
+}
+h1 em { font-style: normal; color: #f0c766; }
+.tagline { color: #cdbd9e; font-size: 15px; }
+
+/* ---------- 종이 ---------- */
+.paper {
+  background:
+    linear-gradient(transparent 0 calc(100% - 1px), rgba(0,0,0,.0) 0),
+    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.5), transparent 60%),
+    var(--paper);
+  border-radius: 4px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 18px 40px -12px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.35);
+  position: relative;
+}
+.tape {
+  position: absolute; top: -12px; left: 50%; width: 120px; height: 26px; transform: translateX(-50%) rotate(-2deg);
+  background: rgba(240, 225, 170, .75); box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.section-title {
+  font-family: var(--serif); font-size: 22px; font-weight: normal;
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px;
+}
+.section-title small { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.stamp {
+  font-family: var(--stamp);
+  color: var(--red);
+  border: 3px solid currentColor;
+  border-radius: 6px;
+  padding: 2px 10px 0;
+  display: inline-block;
+  transform: rotate(-4deg);
+  letter-spacing: .04em;
+  opacity: .9;
+}
+
+/* ---------- 설정 화면 ---------- */
+#setup { max-width: 760px; margin: 0 auto; padding: 40px clamp(20px, 5vw, 48px) 36px; }
+.case-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+.case-head .label { font-family: var(--serif); font-size: 15px; color: var(--muted); }
+.case-head .stamp { font-size: 22px; }
+.brief { font-family: var(--serif); font-size: 17px; line-height: 1.85; margin-bottom: 26px; }
+.brief b { color: var(--red); font-weight: normal; border-bottom: 2px solid var(--red-soft, #e7b7a6); }
+.field { margin-bottom: 24px; }
+.players-edit { display: grid; gap: 8px; }
+.player-row { display: flex; gap: 8px; align-items: center; }
+.player-row .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.player-row input {
+  flex: 1; min-width: 0; background: rgba(255,255,255,.55); border: 1.5px solid var(--paper-line); border-radius: 6px;
+  padding: 10px 12px; font-size: 16px; color: var(--ink);
+}
+.player-row input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 6px; font-size: 20px; color: var(--muted); }
+.icon-btn:hover { background: rgba(0,0,0,.06); color: var(--red); }
+.text-btn { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--red); padding: 6px 2px; }
+.text-btn:disabled { color: var(--muted); opacity: .5; }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.choice {
+  text-align: left; padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--paper-line);
+  background: rgba(255,255,255,.35); transition: .15s;
+}
+.choice:hover { border-color: var(--ink); }
+.choice.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.choice strong { display: block; font-size: 16px; }
+.choice span { display: block; font-size: 13px; opacity: .75; margin-top: 2px; }
+.rules { background: rgba(0,0,0,.05); border-left: 4px solid var(--ink); padding: 14px 16px 14px 34px; font-size: 15px; line-height: 1.75; margin-bottom: 26px; }
+.big-btn {
+  font-family: var(--stamp); font-size: 24px; letter-spacing: .06em;
+  background: var(--red); color: #fff4e0; padding: 14px 34px 11px; border-radius: 8px;
+  box-shadow: 0 4px 0 var(--red-dark), 0 8px 20px -6px rgba(0,0,0,.5);
+  transition: transform .1s, box-shadow .1s;
+}
+.big-btn:hover { transform: translateY(-1px); }
+.big-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark); }
+.center { text-align: center; }
+
+/* ---------- 게임 화면 ---------- */
+#game { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.board { padding: 22px clamp(16px, 3vw, 28px) 24px; }
+.board-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.board-head .stamp { font-size: 18px; }
+.meta { font-size: 14px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.meta b { color: var(--ink); font-family: var(--stamp); font-size: 18px; font-weight: normal; }
+
+.tray {
+  background: radial-gradient(ellipse at 50% 30%, #2f5a40, var(--felt) 60%, var(--felt-2));
+  border-radius: 10px; border: 6px solid #5a3e28;
+  box-shadow: inset 0 4px 14px rgba(0,0,0,.5), 0 2px 0 #3d2a1b;
+  min-height: 128px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+  padding: 34px 18px 18px; margin-bottom: 20px; position: relative;
+}
+.tray .hint { color: rgba(255,255,255,.55); font-size: 15px; }
+.tray .who { position: absolute; top: 8px; left: 12px; color: rgba(255,255,255,.6); font-size: 13px; }
+
+/* 주사위 */
+.die {
+  --s: 64px;
+  width: var(--s); height: var(--s); border-radius: calc(var(--s) * .18);
+  background: linear-gradient(145deg, #fffdf6, #e9e1cf);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 4px 8px rgba(0,0,0,.4);
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: calc(var(--s) * .14);
+  flex: none;
+}
+.die i { width: 70%; height: 70%; margin: auto; border-radius: 50%; background: #2a211a; visibility: hidden; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+.die i.on { visibility: visible; }
+.die.one i.on { background: var(--red); width: 90%; height: 90%; }
+.die.sm { --s: 26px; }
+.die.md { --s: 40px; }
+.rolling { animation: shake .09s infinite alternate; }
+@keyframes shake { from { transform: rotate(-12deg) translateY(-3px); } to { transform: rotate(12deg) translateY(3px); } }
+.land { animation: land .35s ease-out; }
+@keyframes land { 0% { transform: scale(1.3) rotate(20deg); } 70% { transform: scale(.95); } 100% { transform: none; } }
+
+/* 기록 막대 */
+.chart-wrap { border: 1.5px solid var(--paper-line); background: rgba(255,255,255,.3); border-radius: 8px; padding: 16px 14px 12px; }
+.chart { display: grid; grid-template-columns: 44px repeat(6, 1fr); column-gap: 8px; row-gap: 10px; align-items: start; }
+.yaxis { height: 180px; position: relative; font-size: 11px; color: var(--muted); }
+.yaxis span { position: absolute; right: 4px; transform: translateY(50%); }
+.col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.bar-box {
+  width: 100%; height: 180px; position: relative;
+  background: repeating-linear-gradient(0deg, transparent 0 35px, rgba(0,0,0,.07) 35px 36px);
+  border-bottom: 2px solid var(--ink);
+}
+.bar {
+  position: absolute; left: 14%; right: 14%; bottom: 0; height: 0;
+  background: linear-gradient(180deg, #4b3a2c, var(--ink));
+  border-radius: 3px 3px 0 0; transition: height .45s cubic-bezier(.2,.8,.2,1);
+}
+.bar.bump { background: linear-gradient(180deg, #c8463c, var(--red)); }
+.fair-line { position: absolute; left: -4px; right: -4px; border-top: 2px dashed var(--red); opacity: .7; pointer-events: none; }
+.col .n { font-family: var(--stamp); font-size: 20px; line-height: 1; }
+.col .frac { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.col .dec { font-size: 13px; font-weight: 700; }
+.legend { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.legend .dash { display: inline-block; width: 22px; border-top: 2px dashed var(--red); vertical-align: middle; margin-right: 6px; }
+
+.recent { margin-top: 16px; }
+.recent h3 { font-family: var(--serif); font-weight: normal; font-size: 16px; margin-bottom: 8px; }
+.recent-list { display: flex; gap: 5px; flex-wrap: wrap; min-height: 26px; }
+.recent-list .empty { font-size: 14px; color: var(--muted); }
+
+/* 행동 바 */
+.actions {
+  margin-top: 18px; padding: 16px; border-radius: 8px; background: var(--ink); color: var(--paper);
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.turn { flex: 1 1 200px; }
+.turn .name { font-family: var(--serif); font-size: 22px; }
+.turn .sub { font-size: 13px; color: #cdbd9e; margin-top: 2px; }
+.act {
+  padding: 11px 16px; border-radius: 7px; font-weight: 700; font-size: 15px;
+  background: var(--paper); color: var(--ink); box-shadow: 0 3px 0 #a8946a;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.act .cost { font-size: 12px; font-weight: 600; background: var(--ink); color: var(--gold); border-radius: 99px; padding: 2px 7px; }
+.act.accuse { background: var(--red); color: #fff4e0; box-shadow: 0 3px 0 var(--red-dark); }
+.act.ghost { background: transparent; color: #cdbd9e; box-shadow: inset 0 0 0 1.5px #6b5c48; }
+.act:not(:disabled):hover { transform: translateY(-1px); }
+.act:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+.act:disabled { opacity: .35; }
+
+/* 탐정 명단 */
+.side { display: grid; gap: 16px; }
+.roster { padding: 20px 18px; }
+.det {
+  display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px;
+  padding: 10px 10px; border-radius: 8px; margin-bottom: 6px; border: 1.5px solid transparent; transition: .2s;
+}
+.det.cur { border-color: var(--ink); background: rgba(255,255,255,.5); }
+.det.out { opacity: .45; }
+.det .badge {
+  width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--stamp); color: #fff; font-size: 18px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25);
+}
+.det .nm { font-weight: 700; font-size: 16px; }
+.det .st { font-size: 12px; color: var(--muted); }
+.det .coins { font-family: var(--stamp); font-size: 20px; color: var(--ink); white-space: nowrap; }
+.det .coins small { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.det.out .st { color: var(--red); font-weight: 700; }
+.log { padding: 18px; max-height: 360px; overflow: auto; }
+.log ol { list-style: none; font-size: 14px; line-height: 1.5; }
+.log li { padding: 6px 0; border-bottom: 1px dashed var(--paper-line); }
+.log li:first-child { animation: fadein .4s; }
+@keyframes fadein { from { background: rgba(212,166,58,.35); } to { background: transparent; } }
+
+/* ---------- 모달 ---------- */
+.overlay {
+  position: fixed; inset: 0; background: rgba(12, 9, 7, .72); backdrop-filter: blur(2px);
+  display: grid; place-items: center; padding: 16px; z-index: 20; animation: fade .2s;
+}
+@keyframes fade { from { opacity: 0; } }
+.modal { width: min(520px, 100%); padding: 30px 26px 24px; text-align: center; }
+.modal h2 { font-family: var(--serif); font-weight: normal; font-size: 28px; margin-bottom: 6px; }
+.modal p { color: var(--muted); font-size: 15px; margin-bottom: 18px; line-height: 1.6; }
+.suspects { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+.suspect { padding: 8px 4px; border-radius: 8px; border: 2px solid transparent; display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.suspect:hover { background: rgba(0,0,0,.06); }
+.suspect.on { border-color: var(--red); background: rgba(179,38,30,.08); }
+.modal-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.btn-plain { padding: 12px 20px; border-radius: 7px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--paper-line); }
+.btn-red { padding: 12px 22px; border-radius: 7px; font-weight: 700; background: var(--red); color: #fff4e0; box-shadow: 0 3px 0 var(--red-dark); }
+.btn-red:disabled { opacity: .4; }
+.verdict .stamp { font-size: 64px; padding: 6px 22px 0; border-width: 6px; animation: stampin .45s cubic-bezier(.2,1.6,.4,1); margin: 6px 0 16px; }
+.verdict .stamp.wrong { color: var(--ink); }
+@keyframes stampin { from { transform: scale(2.4) rotate(-14deg); opacity: 0; } to { transform: scale(1) rotate(-6deg); opacity: .92; } }
+
+/* ---------- 해결 화면 ---------- */
+#reveal { max-width: 920px; margin: 0 auto; padding: 36px clamp(18px, 4vw, 44px) 32px; }
+.reveal-head { text-align: center; margin-bottom: 26px; }
+.reveal-head .stamp { font-size: 44px; border-width: 5px; padding: 4px 18px 0; margin-bottom: 12px; }
+.reveal-head h2 { font-family: var(--serif); font-weight: normal; font-size: clamp(24px, 4vw, 34px); display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.reveal-head p { color: var(--muted); margin-top: 8px; }
+.reveal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.card { border: 1.5px solid var(--paper-line); border-radius: 8px; padding: 16px; background: rgba(255,255,255,.3); }
+.card h3 { font-family: var(--serif); font-weight: normal; font-size: 18px; margin-bottom: 10px; }
+.cmp { display: grid; gap: 8px; }
+.cmp-row { display: grid; grid-template-columns: 30px 1fr 56px; gap: 8px; align-items: center; font-size: 13px; }
+.cmp-bars { display: grid; gap: 3px; }
+.cmp-bars div { height: 9px; border-radius: 2px; }
+.cmp-bars .real { background: var(--red); }
+.cmp-bars .seen { background: var(--ink); opacity: .75; }
+.cmp-row .v { text-align: right; line-height: 1.25; }
+.cmp-key { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.cmp-key i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+pre.code {
+  background: #1f1a16; color: #efe3c6; border-radius: 6px; padding: 14px; font-size: 13px; line-height: 1.65;
+  overflow-x: auto; font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+pre.code .c { color: #9c8c70; }
+pre.code .k { color: #f0a07a; }
+pre.code .hl { background: rgba(179,38,30,.45); border-radius: 3px; }
+.lln { margin-bottom: 18px; }
+.lln-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.lln canvas { width: 100%; height: 240px; display: block; background: rgba(255,255,255,.45); border-radius: 6px; }
+.lln-stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.lln-stats span { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.06); }
+.score { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 6px 0 22px; }
+.score div { padding: 8px 14px; border-radius: 8px; background: rgba(0,0,0,.05); font-weight: 700; display: flex; gap: 8px; align-items: center; }
+.score b { font-family: var(--stamp); font-size: 20px; font-weight: normal; }
+
+@media (max-width: 880px) {
+  #game { grid-template-columns: 1fr; }
+  .reveal-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .choices { grid-template-columns: 1fr; }
+  .die { --s: 50px; }
+  .chart { grid-template-columns: 30px repeat(6, 1fr); column-gap: 4px; }
+  .bar-box, .yaxis { height: 150px; }
+  .col .frac { font-size: 10px; }
+  .suspects { grid-template-columns: repeat(3, 1fr); }
+  .act { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ---------- 온라인 ---------- */
+.roombar { max-width: 1120px; margin: -6px auto 18px; display: flex; justify-content: center; gap: 8px 16px; flex-wrap: wrap; align-items: center; color: #cdbd9e; font-size: 14px; }
+.roombar .code { font-family: var(--stamp); color: var(--gold); font-size: 20px; letter-spacing: .14em; }
+.roombar .link::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5cc879; margin-right: 6px; vertical-align: 1px; }
+.roombar .link.off::before { background: #d9534f; }
+.roombar button { color: var(--gold); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+#joinView { max-width: 480px; margin: 0 auto; padding: 38px 30px 30px; text-align: center; }
+#joinView .case-head { text-align: left; }
+#joinView p { font-family: var(--serif); font-size: 17px; line-height: 1.8; margin-bottom: 20px; }
+.name-input { width: 100%; background: rgba(255,255,255,.6); border: 1.5px solid var(--paper-line); border-radius: 8px; padding: 13px 14px; font-size: 18px; text-align: center; margin-bottom: 16px; color: var(--ink); }
+.name-input:focus { outline: 2px solid var(--ink); }
+.err { color: var(--red); font-weight: 700; font-size: 14px; min-height: 20px; margin-top: 10px; }
+.share { display: flex; gap: 14px 18px; align-items: center; background: rgba(0,0,0,.05); padding: 16px 18px; border-radius: 8px; margin-bottom: 26px; flex-wrap: wrap; }
+.share .big-code { font-family: var(--stamp); font-size: 46px; letter-spacing: .16em; color: var(--red); line-height: 1; }
+.share .url { font-size: 13px; color: var(--muted); word-break: break-all; flex: 1 1 200px; line-height: 1.5; }
+.share .url b { color: var(--ink); font-size: 15px; display: block; }
+.copy { padding: 9px 14px; border-radius: 7px; font-weight: 700; font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.seats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seat { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.45); border: 1.5px solid var(--paper-line); min-height: 58px; }
+.seat.empty { border-style: dashed; color: var(--muted); justify-content: center; font-size: 14px; background: transparent; }
+.bdg { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--stamp); color: #fff; font-size: 17px; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+.seat .nm { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--ink); color: var(--paper); white-space: nowrap; }
+.tag.me { background: var(--red); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #3fae5a; flex: none; }
+.dot.off { background: #b9ab92; }
+.choice:disabled { cursor: default; }
+.choice:disabled:not(.on) { opacity: .5; }
+.choice:disabled:hover { border-color: var(--paper-line); }
+.wait { text-align: center; color: var(--muted); font-family: var(--serif); font-size: 17px; padding: 6px 0; }
+.lobby-btns { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+.big-btn:disabled { opacity: .45; transform: none; }
+.spect { background: var(--gold); color: var(--ink); text-align: center; font-weight: 700; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; }
+.det .badge .crown, .seat .crown { font-size: 12px; }
+.waitnote { color: #cdbd9e; font-size: 14px; }
+@media (max-width: 560px) { .seats { grid-template-columns: 1fr; } .share .big-code { font-size: 38px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="kicker">GES 코딩수학 · 확률 수사대</div>
+  <h1>수상한 <em>주사위</em> 탐정</h1>
+  <p class="tagline">많이 굴려 볼수록 진실에 가까워진다</p>
+</header>
+
+<div class="roombar hidden" id="roombar">
+  <span>방 <span class="code" id="barCode"></span></span>
+  <span class="link" id="barLink">연결됨</span>
+  <span id="barHost"></span>
+  <button class="hidden" id="claimBtn">방장 넘겨받기</button>
+  <a href="/" style="color:#cdbd9e">처음 화면</a>
+</div>
+
+<!-- 이름 -->
+<section id="joinView" class="paper hidden">
+  <div class="tape"></div>
+  <div class="case-head">
+    <span class="label">탐정 사무소 · 방 <b id="joinCode"></b></span>
+    <span class="stamp">출근</span>
+  </div>
+  <p>탐정 이름을 적고 사무소에 들어가세요.<br>같은 방 코드로 들어온 친구들과 함께 수사해요.</p>
+  <form id="joinForm">
+    <input class="name-input" id="nameInput" maxlength="8" placeholder="탐정 이름 (8자까지)" autocomplete="off">
+    <button class="big-btn">들어가기</button>
+  </form>
+  <p class="err" id="joinErr"></p>
+</section>
+
+<!-- 대기실 -->
+<section id="setup" class="paper hidden">
+  <div class="tape"></div>
+  <div class="case-head">
+    <span class="label">사건 파일 · 조작된 주사위</span>
+    <span class="stamp">극비</span>
+  </div>
+
+  <div class="share">
+    <div class="big-code" id="lobbyCode">ABCD</div>
+    <div class="url"><b>친구에게 방 코드를 알려 주세요</b><span id="lobbyUrl"></span></div>
+    <button class="copy" id="copyBtn">주소 복사</button>
+  </div>
+
+  <div class="field">
+    <h2 class="section-title">탐정 명단 <small id="seatCount">2~4명</small></h2>
+    <div class="seats" id="seats"></div>
+  </div>
+
+  <div class="field">
+    <h2 class="section-title">난이도 <small>보통 눈이 나올 확률은 1/6 ≈ 0.167</small></h2>
+    <div class="choices" id="diffChoices"></div>
+  </div>
+
+  <div class="field">
+    <h2 class="section-title">수사비 <small>탐정마다 받는 코인</small></h2>
+    <div class="choices" id="coinChoices"></div>
+  </div>
+
+  <ol class="rules">
+    <li>내 차례에는 <b>1번 굴리기(코인 1)</b>, <b>5번 굴리기(코인 3)</b>, <b>범인 지목</b>, <b>지켜보기</b> 중 하나를 해요.</li>
+    <li>굴린 결과는 모든 탐정의 화면에 함께 나와요. 남이 굴린 기록도 단서예요!</li>
+    <li>지목이 맞으면 사건 해결! 틀리면 그 탐정은 이번 사건에서 빠져요.</li>
+    <li>코인이 다 떨어지면 다음 차례에는 반드시 범인을 지목해야 해요.</li>
+  </ol>
+
+  <div class="lobby-btns" id="lobbyBtns"></div>
+</section>
+
+<!-- 게임 -->
+<main id="game" class="hidden">
+  <section class="board paper">
+    <div class="spect hidden" id="spect">구경하는 중이에요. 다음 판부터 함께하려면 대기실에서 들어오세요.</div>
+    <div class="board-head">
+      <span class="stamp" id="caseStamp">사건 No.001</span>
+      <div class="meta">
+        <span>굴린 횟수 <b id="totalRolls">0</b></span>
+        <span>난이도 <b id="diffLabel">보통</b></span>
+        <span>범인 눈의 확률 <b id="suspectProb">1/4</b></span>
+      </div>
+    </div>
+
+    <div class="tray" id="tray"><span class="hint">주사위를 굴려 단서를 모으세요</span></div>
+
+    <div class="chart-wrap">
+      <h2 class="section-title">수사 기록판 <small>눈마다 나온 횟수와 실험적 확률</small></h2>
+      <div class="chart" id="chart"></div>
+      <div class="legend">
+        <span><span class="dash"></span>보통 주사위라면 1/6 ≈ 0.167</span>
+        <span>실험적 확률 = 나온 횟수 ÷ 굴린 횟수</span>
+      </div>
+    </div>
+
+    <div class="recent">
+      <h3>최근 굴린 결과</h3>
+      <div class="recent-list" id="recent"><span class="empty">아직 기록이 없어요</span></div>
+    </div>
+
+    <div class="actions">
+      <div class="turn">
+        <div class="name" id="turnName">탐정 1</div>
+        <div class="sub" id="turnSub">의 차례</div>
+      </div>
+      <button class="act" id="roll1">1번 굴리기 <span class="cost">🪙 1</span></button>
+      <button class="act" id="roll5">5번 굴리기 <span class="cost">🪙 3</span></button>
+      <button class="act accuse" id="accuseBtn">범인 지목</button>
+      <button class="act ghost" id="passBtn">지켜보기</button>
+      <button class="act ghost hidden" id="skipBtn">차례 넘기기</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="roster paper">
+      <h2 class="section-title">탐정 명단</h2>
+      <div id="roster"></div>
+    </section>
+    <section class="log paper">
+      <h2 class="section-title">수사 일지</h2>
+      <ol id="log"></ol>
+    </section>
+  </aside>
+</main>
+
+<!-- 해결 -->
+<section id="reveal" class="paper hidden">
+  <div class="tape"></div>
+  <div class="reveal-head">
+    <span class="stamp" id="revealStamp">사건 해결</span>
+    <h2 id="revealTitle"></h2>
+    <p id="revealSub"></p>
+  </div>
+
+  <div class="score" id="scoreboard"></div>
+
+  <div class="reveal-grid">
+    <div class="card">
+      <h3>진짜 확률 vs 우리가 모은 기록</h3>
+      <div class="cmp" id="cmp"></div>
+      <div class="cmp-key"><span><i style="background:var(--red)"></i>진짜 확률</span><span><i style="background:var(--ink);opacity:.75"></i>실험적 확률</span></div>
+    </div>
+    <div class="card">
+      <h3>컴퓨터는 이렇게 주사위를 굴렸어요</h3>
+      <pre class="code" id="code"></pre>
+    </div>
+  </div>
+
+  <div class="card lln">
+    <div class="lln-top">
+      <h3 style="margin:0">큰 수의 법칙 실험: 이 주사위를 1,000번 굴리면?</h3>
+      <button class="btn-red" id="llnBtn">1,000번 굴려 보기</button>
+    </div>
+    <canvas id="lln"></canvas>
+    <div class="lln-stats" id="llnStats"></div>
+  </div>
+
+  <div class="modal-btns" id="revealBtns"></div>
+</section>
+
+<!-- 지목 모달 -->
+<div class="overlay hidden" id="accuseModal">
+  <div class="modal paper">
+    <h2>범인은 몇 번 눈인가?</h2>
+    <p id="accuseWho"></p>
+    <div class="suspects" id="suspects"></div>
+    <div class="modal-btns">
+      <button class="btn-plain" id="accuseCancel">조금 더 수사하기</button>
+      <button class="btn-red" id="accuseOk" disabled>지목하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 판정 모달 -->
+<div class="overlay hidden" id="verdictModal">
+  <div class="modal paper verdict">
+    <div><span class="stamp" id="verdictStamp">정답</span></div>
+    <h2 id="verdictTitle"></h2>
+    <p id="verdictText"></p>
+    <div class="modal-btns"><button class="btn-red" id="verdictOk">확인</button></div>
+  </div>
+</div>
+
+<script type="module">
+import { myId, savedName, saveName, roomCode, joinRoom, findRoom, act, listen, toast, esc } from './net.js';
+
+const $ = (id) => document.getElementById(id);
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const DIFFS = {
+  easy: { label: '쉬움', desc: '범인 눈이 1/3 확률로 나와요' },
+  normal: { label: '보통', desc: '범인 눈이 1/4 확률로 나와요' },
+  hard: { label: '어려움', desc: '범인 눈이 1/5 확률로 나와요' },
+};
+const COIN_OPTS = [[6, '짧고 긴장감 있게'], [10, '기본'], [15, '여유 있게 수사']];
+const Y_MAX = 0.5;
+const code = roomCode();
+const JOIN_KEY = `pg-joined-${myId}`;
+
+let S = null;            // 지금 화면에 그린 상태
+let pending = null;      // 애니메이션 중에 도착한 상태
+let animating = false;
+let seenRoll, seenVerdict; // 처음 받은 상태의 사건은 애니메이션하지 않는다
+let verdictOpen = false;
+let llnData = null, llnAnim = 0, llnFor = null;
+
+/* ---------- 공통 ---------- */
+function dieEl(face, cls = '') {
+  const d = document.createElement('div');
+  d.className = `die ${cls} ${face === 1 ? 'one' : ''}`.trim();
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElement('i');
+    if (PIPS[face].includes(i)) p.className = 'on';
+    d.appendChild(p);
+  }
+  d.setAttribute('aria-label', `${face}`);
+  return d;
+}
+const fix3 = (x) => x.toFixed(3);
+const show = (id) => ['joinView', 'setup', 'game', 'reveal'].forEach((v) => $(v).classList.toggle('hidden', v !== id));
+async function send(type, extra) {
+  try { await act(code, type, extra); } catch (e) { toast(e.message); }
+}
+
+/* ---------- 들어가기 ---------- */
+async function start() {
+  if (!code) { location.href = '/'; return; }
+  $('joinCode').textContent = code;
+  try {
+    const r = await findRoom(code);
+    if (r.game !== 'dice') { location.href = `/${r.game}${location.search}`; return; }
+  } catch (e) {
+    show('joinView');
+    $('joinForm').classList.add('hidden');
+    $('joinErr').innerHTML = `${esc(e.message)} · <a href="/">처음 화면으로</a>`;
+    return;
+  }
+  let joined = false;
+  try { joined = !!localStorage.getItem(JOIN_KEY); } catch (_) { /* */ }
+  if (joined && savedName()) return enter(savedName());
+  $('nameInput').value = savedName();
+  show('joinView');
+  $('nameInput').focus();
+}
+
+async function enter(name) {
+  try {
+    await joinRoom(code, name);
+    saveName(name);
+    try { localStorage.setItem(JOIN_KEY, '1'); } catch (_) { /* */ }
+    $('roombar').classList.remove('hidden');
+    $('barCode').textContent = code;
+    listen(code, onState, (ok) => {
+      $('barLink').classList.toggle('off', !ok);
+      $('barLink').textContent = ok ? '연결됨' : '다시 연결하는 중…';
+    });
+  } catch (e) {
+    show('joinView');
+    $('joinErr').textContent = e.message;
+  }
+}
+
+$('joinForm').onsubmit = (e) => {
+  e.preventDefault();
+  const n = $('nameInput').value.trim();
+  if (!n) { $('joinErr').textContent = '이름을 적어 주세요'; return; }
+  enter(n);
+};
+
+/* ---------- 상태 받기 ---------- */
+function onState(st) {
+  if (seenRoll === undefined) { seenRoll = st.lastRoll?.id ?? null; seenVerdict = st.lastVerdict?.id ?? null; }
+  if (animating) { pending = st; return; }
+  if (st.lastRoll && st.lastRoll.id !== seenRoll && st.phase !== 'lobby') {
+    seenRoll = st.lastRoll.id;
+    animateRoll(st.lastRoll, st, () => {
+      render(st);
+      checkVerdict(st);
+      if (pending) { const p = pending; pending = null; onState(p); }
+    });
+    return;
+  }
+  render(st);
+  checkVerdict(st);
+}
+
+function checkVerdict(st) {
+  const v = st.lastVerdict;
+  if (!v || v.id === seenVerdict) return;
+  seenVerdict = v.id;
+  const who = st.players[v.who]?.name || '탐정';
+  const vs = $('verdictStamp');
+  vs.className = 'stamp' + (v.ok ? '' : ' wrong');
+  void vs.offsetWidth;
+  vs.textContent = v.ok ? '정답' : '오답';
+  if (v.ok) {
+    $('verdictTitle').textContent = `${who} 탐정이 사건을 해결했어요!`;
+    $('verdictText').textContent = `범인은 ${v.face}번 눈이었어요. ${st.total}번 굴린 기록으로 찾아냈어요.`;
+  } else {
+    $('verdictTitle').textContent = `${who} 탐정의 지목: ${v.face}번 눈은 범인이 아니에요`;
+    const left = st.players.filter((x) => !x.out).length;
+    $('verdictText').textContent = left
+      ? `${who} 탐정은 이번 사건에서 빠져요. 남은 탐정 ${left}명이 수사를 이어 가요.`
+      : '모든 탐정이 틀렸어요. 사건이 미궁에 빠졌어요…';
+  }
+  $('accuseModal').classList.add('hidden');
+  $('verdictModal').classList.remove('hidden');
+  verdictOpen = true;
+}
+$('verdictOk').onclick = () => { $('verdictModal').classList.add('hidden'); verdictOpen = false; };
+
+function animateRoll(roll, st, done) {
+  animating = true;
+  if (S && S.phase === 'play') show('game');
+  const who = st.players[roll.who]?.name || '탐정';
+  const tray = $('tray');
+  tray.innerHTML = `<span class="who">${esc(who)} 탐정이 굴리는 중…</span>`;
+  const dice = roll.results.map(() => { const d = dieEl(1 + Math.floor(Math.random() * 6), 'rolling'); tray.appendChild(d); return d; });
+  let ticks = 0;
+  const timer = setInterval(() => {
+    ticks++;
+    dice.forEach((d, i) => { const nd = dieEl(1 + Math.floor(Math.random() * 6), 'rolling'); tray.replaceChild(nd, d); dice[i] = nd; });
+    if (ticks >= 7) {
+      clearInterval(timer);
+      dice.forEach((d, i) => tray.replaceChild(dieEl(roll.results[i], 'land'), d));
+      tray.querySelector('.who').textContent = `${who} 탐정의 결과`;
+      animating = false;
+      done();
+    }
+  }, 70);
+}
+
+/* ---------- 그리기 ---------- */
+function render(st) {
+  S = st;
+  const host = st.players[st.hostSeat];
+  $('barHost').textContent = host ? `방장 ${host.name}${st.hostOnline ? '' : ' (연결 끊김)'}` : '';
+  $('claimBtn').classList.toggle('hidden', !(st.me >= 0 && !st.isHost && !st.hostOnline));
+
+  if (st.phase === 'lobby') { show('setup'); renderLobby(st); return; }
+  if (st.phase === 'play') { show('game'); renderGame(st); return; }
+  if (st.phase === 'reveal') { show('reveal'); renderReveal(st); }
+}
+$('claimBtn').onclick = () => send('claimHost');
+
+function renderLobby(st) {
+  $('lobbyCode').textContent = code;
+  const url = `${location.origin}/dice?room=${code}`;
+  $('lobbyUrl').textContent = url;
+  $('copyBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(url); toast('주소를 복사했어요'); } catch (_) { toast(url); }
+  };
+  $('seatCount').textContent = `${st.players.length}/4명`;
+  const seats = st.players.map((p, i) => `
+    <div class="seat"><span class="bdg" style="background:${p.color}">${esc(p.name.slice(0, 1))}</span>
+      <span class="nm">${esc(p.name)}</span>
+      ${i === st.hostSeat ? '<span class="tag">방장</span>' : ''}${i === st.me ? '<span class="tag me">나</span>' : ''}
+      <span class="dot ${p.online ? '' : 'off'}" title="${p.online ? '접속 중' : '연결 끊김'}"></span></div>`);
+  for (let k = st.players.length; k < 4; k++) seats.push('<div class="seat empty">빈 자리</div>');
+  $('seats').innerHTML = seats.join('');
+
+  const canEdit = st.isHost;
+  $('diffChoices').innerHTML = '';
+  Object.entries(DIFFS).forEach(([k, d]) => {
+    const b = document.createElement('button');
+    b.className = 'choice' + (st.opts.diff === k ? ' on' : '');
+    b.disabled = !canEdit;
+    b.innerHTML = `<strong>${d.label}</strong><span>${d.desc}</span>`;
+    b.onclick = () => send('opts', { diff: k });
+    $('diffChoices').appendChild(b);
+  });
+  $('coinChoices').innerHTML = '';
+  COIN_OPTS.forEach(([c, t]) => {
+    const b = document.createElement('button');
+    b.className = 'choice' + (st.opts.coins === c ? ' on' : '');
+    b.disabled = !canEdit;
+    b.innerHTML = `<strong>🪙 ${c}개</strong><span>${t}</span>`;
+    b.onclick = () => send('opts', { coins: c });
+    $('coinChoices').appendChild(b);
+  });
+
+  const btns = $('lobbyBtns');
+  if (st.me < 0) {
+    btns.innerHTML = '<p class="wait">자리가 꽉 찼어요. 수사를 구경할 수 있어요.</p>';
+  } else if (st.isHost) {
+    const enough = st.players.length >= 2;
+    btns.innerHTML = `<button class="big-btn" id="startBtn" ${enough ? '' : 'disabled'}>수사 시작</button>
+      <span class="wait" style="font-size:15px">${enough ? '' : '탐정이 2명 이상 모이면 시작할 수 있어요'}</span>`;
+    $('startBtn').onclick = () => send('start');
+  } else {
+    btns.innerHTML = '<p class="wait">방장이 수사를 시작하면 바로 시작돼요…</p>';
+  }
+  if (st.me >= 0) {
+    const leave = document.createElement('button');
+    leave.className = 'btn-plain';
+    leave.textContent = '나가기';
+    leave.onclick = async () => {
+      await send('leave');
+      try { localStorage.removeItem(JOIN_KEY); } catch (_) { /* */ }
+      location.href = '/';
+    };
+    btns.appendChild(leave);
+  }
+}
+
+function renderGame(st) {
+  $('spect').classList.toggle('hidden', st.me >= 0);
+  $('caseStamp').textContent = `사건 No.${String(st.caseNo).padStart(3, '0')}`;
+  $('diffLabel').textContent = DIFFS[st.opts.diff].label;
+  $('suspectProb').textContent = st.diffFrac;
+  renderTray(st);
+  renderChart(st);
+  renderRecent(st);
+  renderRoster(st);
+  renderActions(st);
+  $('log').innerHTML = st.log.map((l) => `<li>${l}</li>`).join('');
+}
+
+function renderTray(st) {
+  if (animating) return;
+  const tray = $('tray');
+  if (!st.lastRoll) { tray.innerHTML = '<span class="hint">주사위를 굴려 단서를 모으세요</span>'; return; }
+  const who = st.players[st.lastRoll.who]?.name || '탐정';
+  const key = `r${st.lastRoll.id}`;
+  if (tray.dataset.key === key) return;
+  tray.dataset.key = key;
+  tray.innerHTML = `<span class="who">${esc(who)} 탐정의 결과</span>`;
+  st.lastRoll.results.forEach((f) => tray.appendChild(dieEl(f)));
+}
+
+function renderChart(st) {
+  const c = $('chart');
+  if (!c.dataset.built) {
+    c.innerHTML = '';
+    const y = document.createElement('div');
+    y.className = 'yaxis';
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach((v) => {
+      const s = document.createElement('span');
+      s.style.bottom = `${(v / Y_MAX) * 100}%`;
+      s.textContent = v.toFixed(1);
+      y.appendChild(s);
+    });
+    c.appendChild(y);
+    for (let f = 1; f <= 6; f++) {
+      const box = document.createElement('div');
+      box.className = 'bar-box';
+      box.innerHTML = `<div class="fair-line" style="bottom:${(1 / 6 / Y_MAX) * 100}%"></div><div class="bar" id="bar${f}"></div>`;
+      c.appendChild(box);
+    }
+    c.appendChild(document.createElement('div'));
+    for (let f = 1; f <= 6; f++) {
+      const col = document.createElement('div');
+      col.className = 'col';
+      col.appendChild(dieEl(f, 'md'));
+      col.insertAdjacentHTML('beforeend', `<div class="n" id="n${f}">0</div><div class="frac" id="fr${f}">0/0</div><div class="dec" id="dc${f}">–</div>`);
+      c.appendChild(col);
+    }
+    c.dataset.built = '1';
+  }
+  $('totalRolls').textContent = st.total;
+  for (let f = 1; f <= 6; f++) {
+    const n = st.counts[f - 1];
+    const p = st.total ? n / st.total : 0;
+    const bar = $(`bar${f}`);
+    bar.style.height = `${Math.min(p / Y_MAX, 1) * 100}%`;
+    bar.classList.toggle('bump', st.total >= 1 && p > 1 / 6);
+    $(`n${f}`).textContent = n;
+    $(`fr${f}`).textContent = `${n}/${st.total}`;
+    $(`dc${f}`).textContent = st.total ? fix3(p) : '–';
+  }
+}
+
+function renderRecent(st) {
+  const r = $('recent');
+  r.innerHTML = '';
+  if (!st.recent.length) { r.innerHTML = '<span class="empty">아직 기록이 없어요</span>'; return; }
+  st.recent.forEach((f) => r.appendChild(dieEl(f, 'sm')));
+}
+
+function renderRoster(st) {
+  $('roster').innerHTML = st.players.map((p, i) => {
+    const status = p.out ? '오답 · 수사 제외' : i === st.cur ? '수사 중 ▶' : '대기';
+    const tags = `${i === st.hostSeat ? ' <span class="tag">방장</span>' : ''}${i === st.me ? ' <span class="tag me">나</span>' : ''}`;
+    return `<div class="det ${i === st.cur ? 'cur' : ''} ${p.out ? 'out' : ''}">
+      <div class="badge" style="background:${p.color}">${esc(p.name.slice(0, 1))}</div>
+      <div><div class="nm">${esc(p.name)}${tags}</div><div class="st"><span class="dot ${p.online ? '' : 'off'}" style="display:inline-block;margin-right:5px"></span>${p.online ? status : `${status} · 연결 끊김`}</div></div>
+      <div class="coins">🪙 ${p.coins} <small>코인</small></div></div>`;
+  }).join('');
+}
+
+function renderActions(st) {
+  const cur = st.players[st.cur];
+  const mine = st.me === st.cur;
+  const me = st.players[st.me] || { coins: 0 };
+  $('turnName').textContent = mine ? '내 차례!' : `${cur.name} 탐정의 차례`;
+  $('turnName').style.color = mine ? '#f0c766' : '#fff4e0';
+  if (mine) $('turnSub').textContent = me.coins === 0 ? '코인이 없어요! 범인을 지목해야 해요.' : '어떻게 수사할까요?';
+  else $('turnSub').textContent = cur.online ? '기록판을 보며 기다려요' : '이 탐정의 연결이 끊겼어요. 방장이 차례를 넘길 수 있어요.';
+  const lock = !mine || animating;
+  $('roll1').disabled = lock || me.coins < 1;
+  $('roll5').disabled = lock || me.coins < 3;
+  $('passBtn').disabled = lock || me.coins === 0;
+  $('accuseBtn').disabled = lock;
+  [$('roll1'), $('roll5'), $('passBtn'), $('accuseBtn')].forEach((b) => b.classList.toggle('hidden', st.me < 0));
+  $('skipBtn').classList.toggle('hidden', !(st.isHost && !mine));
+}
+
+$('roll1').onclick = () => send('roll', { n: 1 });
+$('roll5').onclick = () => send('roll', { n: 5 });
+$('passBtn').onclick = () => send('pass');
+$('skipBtn').onclick = () => send('skip');
+
+let pick = null;
+$('accuseBtn').onclick = () => {
+  pick = null;
+  const box = $('suspects');
+  box.innerHTML = '';
+  for (let f = 1; f <= 6; f++) {
+    const b = document.createElement('button');
+    b.className = 'suspect';
+    b.appendChild(dieEl(f, 'md'));
+    const t = document.createElement('span');
+    t.textContent = S.total ? fix3(S.counts[f - 1] / S.total) : `${f}번`;
+    b.appendChild(t);
+    b.onclick = () => {
+      pick = f;
+      box.querySelectorAll('.suspect').forEach((x) => x.classList.remove('on'));
+      b.classList.add('on');
+      $('accuseOk').disabled = false;
+    };
+    box.appendChild(b);
+  }
+  $('accuseOk').disabled = true;
+  $('accuseWho').textContent = `틀리면 이번 사건 수사에서 빠져요. 지금까지 ${S.total}번 굴렸어요.`;
+  $('accuseModal').classList.remove('hidden');
+};
+$('accuseCancel').onclick = () => $('accuseModal').classList.add('hidden');
+$('accuseModal').addEventListener('click', (e) => { if (e.target.id === 'accuseModal') $('accuseModal').classList.add('hidden'); });
+$('accuseOk').onclick = () => {
+  if (!pick) return;
+  $('accuseModal').classList.add('hidden');
+  send('accuse', { face: pick });
+};
+
+/* ---------- 해결 화면 ---------- */
+function renderReveal(st) {
+  const sec = st.secret;
+  const solved = st.solvedBy >= 0;
+  const rs = $('revealStamp');
+  rs.textContent = solved ? '사건 해결' : '미해결 사건';
+  rs.style.color = solved ? 'var(--red)' : 'var(--ink)';
+  const t = $('revealTitle');
+  t.innerHTML = '';
+  t.append('범인은 ');
+  t.appendChild(dieEl(sec.face, 'md'));
+  t.append(` ${sec.face}번 눈!`);
+  $('revealSub').textContent = solved
+    ? `${st.players[st.solvedBy].name} 탐정이 ${st.total}번 굴린 기록으로 해결했어요.`
+    : `${st.total}번 굴린 기록으로는 아무도 맞히지 못했어요.`;
+  $('scoreboard').innerHTML = st.players
+    .map((p) => `<div><span style="width:12px;height:12px;border-radius:50%;background:${p.color}"></span>${esc(p.name)} · <b>${p.wins}건</b> 해결</div>`)
+    .join('');
+
+  const cmp = $('cmp');
+  cmp.innerHTML = '';
+  for (let f = 1; f <= 6; f++) {
+    const real = sec.probs[f - 1];
+    const seen = st.total ? st.counts[f - 1] / st.total : 0;
+    const row = document.createElement('div');
+    row.className = 'cmp-row';
+    row.appendChild(dieEl(f, 'sm'));
+    const bars = document.createElement('div');
+    bars.className = 'cmp-bars';
+    bars.innerHTML = `<div class="real" style="width:${Math.min(real / 0.5, 1) * 100}%"></div><div class="seen" style="width:${Math.min(seen / 0.5, 1) * 100}%"></div>`;
+    row.appendChild(bars);
+    const v = document.createElement('div');
+    v.className = 'v';
+    v.innerHTML = `<b style="color:var(--red)">${fix3(real)}</b><br>${st.total ? fix3(seen) : '–'}`;
+    row.appendChild(v);
+    cmp.appendChild(row);
+  }
+
+  let acc = 0;
+  const lines = ['<span class="c">// 0 이상 1 미만의 수를 무작위로 뽑아요</span>', '<span class="k">const</span> r = Math.random();', ''];
+  for (let f = 1; f <= 6; f++) {
+    acc += sec.probs[f - 1];
+    const kw = f === 1 ? 'if' : f === 6 ? 'else' : 'else if';
+    const cond = f === 6 ? '' : ` (r &lt; ${fix3(acc)})`;
+    const line = `<span class="k">${kw}</span>${cond} 눈 = ${f};`;
+    lines.push(f === sec.face ? `<span class="hl">${line}</span>  <span class="c">← 범위가 더 넓어요</span>` : line);
+  }
+  const innocent = sec.face === 1 ? 2 : 1;
+  lines.push('', `<span class="c">// ${sec.face}번 눈의 범위 폭 = ${fix3(sec.probs[sec.face - 1])}</span>`, `<span class="c">// 다른 눈의 범위 폭 = ${fix3(sec.probs[innocent - 1])}</span>`);
+  $('code').innerHTML = lines.join('\n');
+
+  const caseKey = `${st.caseNo}-${sec.face}`;
+  if (llnFor !== caseKey) {
+    llnFor = caseKey;
+    llnData = null;
+    cancelAnimationFrame(llnAnim);
+    $('llnStats').innerHTML = '<span>버튼을 눌러 실험해 보세요. 내 화면에서만 실험해요. 굴릴수록 선이 어디로 다가갈까요?</span>';
+  }
+  drawLLN(llnData ? 1000 : 0);
+
+  const btns = $('revealBtns');
+  if (st.isHost) {
+    btns.innerHTML = '<button class="big-btn" id="nextCase">다음 사건</button><button class="btn-plain" id="toLobby">대기실로</button>';
+    $('nextCase').onclick = () => send('next');
+    $('toLobby').onclick = () => send('lobby');
+  } else {
+    btns.innerHTML = '<p class="wait">방장이 다음 사건을 열면 바로 시작돼요…</p>';
+  }
+}
+
+function rollWith(probs) {
+  const r = Math.random();
+  let acc = 0;
+  for (let f = 1; f <= 6; f++) { acc += probs[f - 1]; if (r < acc) return f; }
+  return 6;
+}
+
+const N = 1000;
+function drawLLN(upto) {
+  if (!S || !S.secret) return;
+  const sec = S.secret;
+  const cv = $('lln');
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d');
+  g.scale(dpr, dpr);
+  const L = 44, R = 14, T = 14, B = 30, ymax = 0.6;
+  const X = (i) => L + (Math.log10(i) / Math.log10(N)) * (W - L - R);
+  const Y = (v) => T + (1 - v / ymax) * (H - T - B);
+  g.font = '11px Pretendard, sans-serif';
+  g.fillStyle = '#7c6b55';
+  g.strokeStyle = 'rgba(0,0,0,.08)';
+  for (let v = 0; v <= ymax + 1e-9; v += 0.1) {
+    g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke();
+    g.fillText(v.toFixed(1), 12, Y(v) + 4);
+  }
+  [1, 10, 100, 1000].forEach((i) => {
+    g.fillText(`${i}번`, Math.min(X(i) - 8, W - R - 30), H - 10);
+    g.beginPath(); g.moveTo(X(i), T); g.lineTo(X(i), H - B); g.stroke();
+  });
+  const innocent = sec.face === 1 ? 2 : 1;
+  const ref = (v, color, label) => {
+    g.save(); g.setLineDash([6, 5]); g.strokeStyle = color; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.restore();
+    g.fillStyle = color; g.fillText(label, W - R - g.measureText(label).width, Y(v) - 5);
+  };
+  ref(sec.probs[sec.face - 1], '#b3261e', `${sec.face}번 눈 진짜 확률 ${fix3(sec.probs[sec.face - 1])}`);
+  ref(sec.probs[innocent - 1], '#2b5d9b', `${innocent}번 눈 진짜 확률 ${fix3(sec.probs[innocent - 1])}`);
+  if (!llnData || !upto) return;
+  const line = (arr, color) => {
+    g.strokeStyle = color; g.lineWidth = 2.2; g.beginPath();
+    for (let i = 1; i <= upto; i++) { const x = X(i), y = Y(arr[i - 1]); i === 1 ? g.moveTo(x, y) : g.lineTo(x, y); }
+    g.stroke();
+  };
+  line(llnData.b, '#2b5d9b');
+  line(llnData.a, '#b3261e');
+}
+
+$('llnBtn').onclick = () => {
+  const sec = S.secret;
+  cancelAnimationFrame(llnAnim);
+  const innocent = sec.face === 1 ? 2 : 1;
+  let ca = 0, cb = 0;
+  const a = [], b = [];
+  for (let i = 1; i <= N; i++) {
+    const f = rollWith(sec.probs);
+    if (f === sec.face) ca++;
+    if (f === innocent) cb++;
+    a.push(ca / i); b.push(cb / i);
+  }
+  llnData = { a, b };
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min((now - t0) / 2200, 1);
+    drawLLN(Math.max(1, Math.round(Math.pow(N, k))));
+    if (k < 1) llnAnim = requestAnimationFrame(step);
+    else {
+      $('llnStats').innerHTML = [10, 100, 1000]
+        .map((i) => `<span><b>${i}번</b> · ${sec.face}번 눈 ${fix3(a[i - 1])} · ${innocent}번 눈 ${fix3(b[i - 1])}</span>`)
+        .join('') + '<span>굴릴수록 실험적 확률이 진짜 확률(점선)에 가까워져요</span>';
+    }
+  };
+  llnAnim = requestAnimationFrame(step);
+};
+window.addEventListener('resize', () => { if (S && S.phase === 'reveal') drawLLN(llnData ? N : 0); });
+
+start();
+</script>
+</body>
+</html>

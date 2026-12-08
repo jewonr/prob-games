@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>확률 게임방</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<style>
+/* 눈누 폰트 */
+@font-face { font-family: 'yg-jalnan'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_four@1.2/JalnanOTF00.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'ChosunIlboMyungjo'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/Chosunilbo_myungjo.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'KCC-Ganpan'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/KCC-Ganpan.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cafe24Ssurround'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff'); font-display: swap; }
+
+:root { --ink: #2b2620; --cream: #fbf5e6; --muted: #8f826f; --accent: #e2582f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Pretendard Variable', Pretendard, sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; padding: 48px 16px 64px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+.wrap { max-width: 960px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 34px; }
+.kicker { font-size: 13px; letter-spacing: .24em; color: var(--accent); font-weight: 700; }
+h1 { font-family: 'yg-jalnan', sans-serif; font-size: clamp(40px, 8vw, 72px); font-weight: normal; line-height: 1.1; margin: 8px 0; }
+header p { color: var(--muted); font-size: 16px; }
+
+.games { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 30px; }
+.game { border-radius: 22px; padding: 30px 26px 26px; display: flex; flex-direction: column; gap: 14px; min-height: 330px; position: relative; overflow: hidden; }
+.game h2 { font-weight: normal; line-height: 1.15; }
+.game p { font-size: 15px; line-height: 1.7; flex: 1; }
+.game ul { list-style: none; display: flex; gap: 6px; flex-wrap: wrap; }
+.game li { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+.make { align-self: flex-start; padding: 13px 22px; border-radius: 12px; font-size: 17px; }
+.make:disabled { opacity: .5; cursor: wait; }
+
+.dice {
+  color: #f3e8cf;
+  background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,205,120,.25), transparent 70%), linear-gradient(180deg, #2c241e, #1c1714);
+  box-shadow: 0 20px 40px -18px rgba(0,0,0,.6);
+}
+.dice h2 { font-family: 'ChosunIlboMyungjo', serif; font-size: 36px; }
+.dice h2 em { font-style: normal; color: #f0c766; }
+.dice p { color: #d8c9a8; }
+.dice li { background: rgba(243,232,207,.12); color: #f0c766; }
+.dice .make { font-family: 'KCC-Ganpan', sans-serif; font-size: 22px; letter-spacing: .05em; background: #b3261e; color: #fff4e0; box-shadow: 0 4px 0 #861b15; padding: 12px 24px 9px; }
+.dice .deco { position: absolute; right: -14px; top: 16px; font-size: 100px; opacity: .12; transform: rotate(14deg); }
+
+.marble {
+  background: radial-gradient(#f5d7a1 1.5px, transparent 1.7px) 0 0 / 22px 22px, #fff2d8;
+  border: 3px solid #3a2418; box-shadow: 6px 6px 0 #3a2418; color: #3a2418;
+}
+.marble h2 { font-family: 'yg-jalnan', sans-serif; font-size: 36px; }
+.marble h2 .r { color: #ff4d5e; }
+.marble h2 .b { color: #3d8bff; }
+.marble p { color: #6d523f; }
+.marble li { background: #fff; border: 2px solid #3a2418; }
+.marble .make { font-family: 'Cafe24Ssurround', sans-serif; background: #f2b632; border: 3px solid #3a2418; box-shadow: 0 4px 0 #3a2418; }
+.balls { position: absolute; right: 20px; top: 22px; display: flex; gap: 6px; }
+.balls i { width: 26px; height: 26px; border-radius: 50%; display: block; background: radial-gradient(circle at 32% 28%, #fff 0 10%, transparent 34%), var(--c); box-shadow: inset -2px -3px 5px rgba(0,0,0,.25); }
+
+.join { background: #fff; border-radius: 18px; padding: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; box-shadow: 0 1px 2px rgba(80,60,30,.08), 0 10px 26px -12px rgba(80,60,30,.25); }
+.join label { font-weight: 800; font-size: 17px; flex: 1 1 200px; }
+.join label small { display: block; font-weight: 500; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.join input { width: 150px; text-transform: uppercase; letter-spacing: .3em; font-family: 'KCC-Ganpan', sans-serif; font-size: 26px; text-align: center; padding: 8px 10px 4px; border: 2px solid #e5dccb; border-radius: 12px; }
+.join input:focus { outline: 3px solid var(--accent); border-color: transparent; }
+.join button { background: var(--ink); color: #fff; padding: 13px 22px; border-radius: 12px; font-weight: 800; }
+.err { color: #c0392b; font-size: 14px; font-weight: 700; min-height: 20px; margin-top: 10px; text-align: center; }
+.note { color: var(--muted); font-size: 13px; text-align: center; margin-top: 18px; line-height: 1.7; }
+
+@media (max-width: 720px) { .games { grid-template-columns: 1fr; } .game { min-height: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">GES 코딩수학 · 6회기 확률</div>
+    <h1>확률 게임방</h1>
+    <p>방을 만들고 코드를 알려 주면, 친구들이 각자 기기로 들어와 함께해요.</p>
+  </header>
+
+  <div class="games">
+    <section class="game dice">
+      <span class="deco">⚄</span>
+      <h2>수상한 <em>주사위</em> 탐정</h2>
+      <p>여섯 눈 중 하나가 더 자주 나오는 조작된 주사위! 차례대로 코인을 내고 굴려 기록을 모으고, 범인 눈을 먼저 맞히는 탐정이 이겨요.</p>
+      <ul><li>2~4명</li><li>차례대로</li><li>실험적 확률 · 큰 수의 법칙</li></ul>
+      <button class="make" data-game="dice">탐정 사무소 열기</button>
+    </section>
+    <section class="game marble">
+      <span class="balls"><i style="--c:#ff4d5e"></i><i style="--c:#3d8bff"></i><i style="--c:#ffcf3d"></i></span>
+      <h2><span class="r">구슬</span> <span class="b">주머니</span> 내기</h2>
+      <p>주머니 속 구슬 12개, 색과 개수는 모두 공개! 모두 동시에 나올 색에 칩을 걸어요. 뽑은 구슬은 다시 넣지 않으니 남은 구슬을 세어 보세요.</p>
+      <ul><li>2~4명</li><li>동시에 걸기</li><li>수학적 확률 · 배당</li></ul>
+      <button class="make" data-game="marble">구슬 가게 열기</button>
+    </section>
+  </div>
+
+  <form class="join" id="joinForm">
+    <label>방 코드로 들어가기<small>친구가 알려 준 네 글자를 적어요</small></label>
+    <input id="code" maxlength="4" autocomplete="off" placeholder="ABCD" aria-label="방 코드">
+    <button>들어가기</button>
+  </form>
+  <p class="err" id="err"></p>
+  <p class="note">무료 서버라서 한동안 아무도 쓰지 않았다면 처음 여는 데 1분쯤 걸릴 수 있어요.</p>
+</div>
+
+<script type="module">
+import { createRoom, findRoom } from './net.js';
+const err = document.getElementById('err');
+
+document.querySelectorAll('.make').forEach((b) => {
+  b.onclick = async () => {
+    b.disabled = true;
+    err.textContent = '';
+    try {
+      const { code } = await createRoom(b.dataset.game);
+      location.href = `/${b.dataset.game}?room=${code}`;
+    } catch (e) {
+      err.textContent = e.message;
+      b.disabled = false;
+    }
+  };
+});
+
+document.getElementById('joinForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const code = document.getElementById('code').value.trim().toUpperCase();
+  if (code.length !== 4) { err.textContent = '방 코드는 네 글자예요'; return; }
+  try {
+    const r = await findRoom(code);
+    location.href = `/${r.game}?room=${r.code}`;
+  } catch (e2) {
+    err.textContent = e2.message;
+  }
+};
+</script>
+</body>
+</html>
